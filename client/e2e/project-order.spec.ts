@@ -21,7 +21,7 @@ async function order(page: Page, prefix: string) {
 		.getByRole('complementary')
 		.locator('nav > div')
 		.evaluateAll((rows) =>
-			rows.map((row) => row.querySelector('span.truncate')?.textContent ?? '')
+			rows.map((row) => row.querySelector('span.truncate')?.textContent ?? ''),
 		)
 	return titles
 		.filter((title) => title.startsWith(prefix))
@@ -56,7 +56,7 @@ test('moves a project with the arrows and keeps the order', async ({
 	await expect(page.getByRole('status')).toContainText('moved to position')
 	expect(await order(page, prefix)).toEqual(['C', 'A', 'B'])
 	await expect(
-		page.getByRole('button', { name: `Move ${prefix} C down` })
+		page.getByRole('button', { name: `Move ${prefix} C down` }),
 	).toBeEnabled()
 	await page.getByRole('button', { name: 'Done' }).click()
 	await waitForSave(page)
@@ -113,11 +113,13 @@ test('reordering works in the phone drawer', async ({ browser }) => {
 	await page.getByRole('button', { name: 'Switch project' }).click()
 	await page.getByRole('button', { name: 'Reorder' }).click()
 	await page.getByRole('button', { name: `Move ${prefix} B up` }).click()
-	expect(await order(page, prefix)).toEqual(['B', 'A', 'C'])
+	await expect.poll(() => order(page, prefix)).toEqual(['B', 'A', 'C'])
 	await expectNoPageScroll(page, 'the reordering drawer')
 	await page.getByRole('button', { name: 'Done' }).click()
+	// the move is saved before the next change, like a person would take their time
+	await waitForSave(page)
 	await page.getByRole('button', { name: 'Reorder' }).click()
 	await page.getByRole('button', { name: 'Reset to A-Z' }).click()
-	expect(await order(page, prefix)).toEqual(['A', 'B', 'C'])
+	await expect.poll(() => order(page, prefix)).toEqual(['A', 'B', 'C'])
 	await context.close()
 })

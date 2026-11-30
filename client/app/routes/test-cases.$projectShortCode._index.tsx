@@ -8,6 +8,11 @@ import { ProjectTestCasesOutletContext, TestCase } from '~/models/types'
 import { Table, type Column } from '~/components/Table'
 import { DateDisplay } from '~/components/DateDisplay'
 import { SectionTree } from '~/components/SectionTree'
+import {
+	DragHandle,
+	SectionDragNotice,
+	SectionDragProvider,
+} from '~/components/SectionDrag'
 import { ExportMenu } from '~/components/ExportMenu'
 import { BulkEditBar, SelectToggle } from '~/components/BulkEditBar'
 import { Checkbox } from '~/components/Checkbox'
@@ -92,8 +97,33 @@ export default function TestCasesIndex() {
 		),
 	}
 
+	// the grip to drag a test case onto a section; in select mode, the chosen ones go together
+	const dragColumn: Column<TestCase> = {
+		key: 'drag',
+		render: (testCase) => (
+			<DragHandle
+				className="h-6 w-5 text-base"
+				item={() => {
+					const ids =
+						isSelecting && selectedIDs.has(testCase.testCaseID)
+							? selectedTestCases.map((chosen) => chosen.testCaseID)
+							: [testCase.testCaseID]
+					return {
+						kind: 'cases',
+						testCaseIDs: ids,
+						sectionIDs: testCases
+							.filter((chosen) => ids.includes(chosen.testCaseID))
+							.map((chosen) => chosen.sectionID),
+						label: testCase.title,
+					}
+				}}
+			/>
+		),
+	}
+
 	const columns: Column<TestCase>[] = [
 		...(isSelecting ? [selectColumn] : []),
+		dragColumn,
 		{
 			header: 'ID',
 			key: 'testCaseNumber',
@@ -156,7 +186,7 @@ export default function TestCasesIndex() {
 	const newTestCasePath = selectedID ? `new?section=${selectedID}` : 'new'
 
 	return (
-		<div>
+		<SectionDragProvider sections={sections}>
 			<div className="mb-6 flex flex-wrap items-center justify-between gap-3">
 				<h2 className="text-2xl font-semibold text-gray-900">Test Cases</h2>
 				<div className="flex flex-wrap items-center gap-3">
@@ -195,6 +225,10 @@ export default function TestCasesIndex() {
 						New Test Case
 					</Link>
 				</div>
+			</div>
+
+			<div className="mb-4 empty:hidden">
+				<SectionDragNotice />
 			</div>
 
 			<div className="flex flex-col gap-6 lg:flex-row lg:items-start">
@@ -274,6 +308,6 @@ export default function TestCasesIndex() {
 					)}
 				</div>
 			</div>
-		</div>
+		</SectionDragProvider>
 	)
 }
