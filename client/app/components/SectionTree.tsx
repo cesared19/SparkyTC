@@ -3,7 +3,9 @@ import { useEffect, useState } from 'react'
 import { ErrorMessage } from '~/components/ErrorMessage'
 import { SectionSelect } from '~/components/SectionSelect'
 import { ErrorResponse, TestCase, TestCaseSection } from '~/models/types'
+import { DragHandle, useSectionDrag } from '~/components/SectionDrag'
 import { Route } from '~/utility/Routes'
+import { TOP_LEVEL } from '~/utility/SectionDrop'
 import {
 	SectionNode,
 	sectionAndDescendants,
@@ -88,6 +90,7 @@ export function SectionTree({
 	const [menuFor, setMenuFor] = useState<string>()
 	const [collapsed, setCollapsed] = useState<Set<string>>(new Set())
 	const [moveTo, setMoveTo] = useState('')
+	const { drag, movedInto, isValidTarget } = useSectionDrag()
 	const isSaving = fetcher.state !== 'idle'
 	const error =
 		fetcher.data && 'message' in fetcher.data ? fetcher.data.message : undefined
@@ -108,6 +111,32 @@ export function SectionTree({
 		})
 	}
 
+	// a section something was dropped into opens, to show it
+	useEffect(() => {
+		if (!movedInto) return
+		setCollapsed((current) => {
+			if (!current.has(movedInto)) return current
+			const next = new Set(current)
+			next.delete(movedInto)
+			return next
+		})
+	}, [movedInto])
+
+	// a collapsed section opens when the drag stays over it, to drop into what's inside
+	const dragTarget = drag?.target
+	useEffect(() => {
+		if (!dragTarget || dragTarget === TOP_LEVEL) return
+		const timer = setTimeout(() => {
+			setCollapsed((current) => {
+				if (!current.has(dragTarget)) return current
+				const next = new Set(current)
+				next.delete(dragTarget)
+				return next
+			})
+		}, 700)
+		return () => clearTimeout(timer)
+	}, [dragTarget])
+
 	// counts include the test cases of nested sections
 	const countFor = (sectionID: string) => {
 		const ids = sectionAndDescendants(sections, sectionID)
@@ -121,6 +150,9 @@ export function SectionTree({
 		const isSelected = selectedID === section.sectionID
 		const isCollapsed = collapsed.has(section.sectionID)
 		const index = siblings.indexOf(node)
+		// while dragging: whether the pointer is over this section, and whether the drop would work
+		const isDropTarget = drag?.target === section.sectionID
+		const canDropHere = isDropTarget && isValidTarget(section.sectionID)
 		const isEditing =
 			editing &&
 			'sectionID' in editing &&
@@ -129,11 +161,26 @@ export function SectionTree({
 		return (
 			<li key={section.sectionID}>
 				<div
+					data-drop-section={section.sectionID}
 					className={`group flex items-center gap-1 rounded-md pr-1 ${
-						isSelected ? 'bg-brand-50' : 'hover:bg-gray-50'
+						canDropHere
+							? 'bg-brand-50 ring-2 ring-brand-500'
+							: isDropTarget
+								? 'cursor-not-allowed ring-2 ring-red-300'
+								: isSelected
+									? 'bg-brand-50'
+									: 'hover:bg-gray-50'
 					}`}
 					style={{ paddingLeft: `${node.depth * 14}px` }}
 				>
+					<DragHandle
+						item={() => ({
+							kind: 'section',
+							sectionID: section.sectionID,
+							label: section.name,
+						})}
+						className="h-6 w-4 shrink-0 text-xs opacity-0 focus:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100"
+					/>
 					<button
 						type="button"
 						aria-label={isCollapsed ? 'Expand' : 'Collapse'}
@@ -381,6 +428,20 @@ export function SectionTree({
 				</span>
 			</button>
 			<ul>{tree.map((node) => renderNode(node, tree))}</ul>
+			{drag?.item.kind === 'section' && (
+				<div
+					data-drop-section={TOP_LEVEL}
+					className={`rounded-md border-2 border-dashed px-2 py-2 text-center text-xs ${
+						drag.target === TOP_LEVEL && isValidTarget(TOP_LEVEL)
+							? 'border-brand-500 bg-brand-50 text-brand-700'
+							: drag.target === TOP_LEVEL
+								? 'cursor-not-allowed border-red-300 text-gray-500'
+								: 'border-gray-300 text-gray-500'
+					}`}
+				>
+					Drop here to make it a suite
+				</div>
+			)}
 			{editing?.mode === 'suite' ? (
 				<NameForm
 					label="Name of the new suite"
