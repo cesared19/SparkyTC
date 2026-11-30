@@ -6,6 +6,8 @@ When a version changes the database, its entry says so under **Upgrading**. Sinc
 
 ## [Unreleased]
 
+## [2.11.0] - 2026-11-30
+
 ### Added
 - The backups look after the disk. A backup only starts when there's room for it (the size of the database plus `BACKUP_MIN_FREE_GB`, 5 GB by default): if not, the oldest copies are deleted first, never the newest of each kind, and if that isn't enough it fails with a message that says how much space is missing, without deleting anything. All the copies together stay under `BACKUP_MAX_GB` (10 by default), and the `database-backup` health check shows *unhealthy* when the disk is running out. `docker compose run --rm database-backup prune` applies the retention right away, and `report` shows what the backups and the database use.
 - `deploy/maintenance/disk-report.sh` shows what uses the server's disk (disk, Docker, container logs, backups, and the database's largest tables and attachments), and `deploy/maintenance/cleanup.sh` removes the images and build cache that earlier builds left behind, never volumes. The README has a *Disk space* section, with a cron example and what to do when the disk is full.
@@ -170,7 +172,8 @@ First release as SparkyTC, based on [Cherry](https://github.com/bennettadam/cher
 ### Upgrading
 - Database schema 0.0.7. Signing in is now required.
 
-[Unreleased]: https://github.com/cesared19/SparkyTC/compare/v2.10.0...HEAD
+[Unreleased]: https://github.com/cesared19/SparkyTC/compare/v2.11.0...HEAD
+[2.11.0]: https://github.com/cesared19/SparkyTC/compare/v2.10.0...v2.11.0
 [2.10.0]: https://github.com/cesared19/SparkyTC/compare/v2.9.0...v2.10.0
 [2.9.0]: https://github.com/cesared19/SparkyTC/compare/v2.8.0...v2.9.0
 [2.8.0]: https://github.com/cesared19/SparkyTC/compare/v2.7.0...v2.8.0
