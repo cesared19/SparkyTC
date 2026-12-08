@@ -1,22 +1,44 @@
-# SparkyTC Test Management Platform
+<p align="center">
+  <img src="documentation/assets/banner.jpg" alt="SparkyTC: test management that keeps up with every build" width="100%">
+</p>
 
-<img src="./documentation/assets/sparkytc.png" alt="SparkyTC Logo" width=300>
+<p align="center">
+  <a href="#what-you-get">What you get</a> ·
+  <a href="#features-2110">Features</a> ·
+  <a href="#architecture-overview">Architecture</a> ·
+  <a href="#deploying-sparkytc-to-production">Deploying</a> ·
+  <a href="#running-the-development-server">Development</a> ·
+  <a href="https://github.com/cesared19/SparkyTC/releases/latest">Latest release</a>
+</p>
+
+**SparkyTC is a test case management platform: organize test cases, run them build by build, and see how every build is doing.**
+
+<p align="center">
+  <img src="documentation/assets/dashboard-light.jpg" alt="Project dashboard with the results of the current build" width="49%">
+  <img src="documentation/assets/cases-dark.jpg" alt="Test cases organized in suites and sections, with labels and properties" width="49%">
+</p>
+<p align="center">
+  <img src="documentation/assets/run-light.jpg" alt="A test run with passed, failed and pending test cases" width="49%">
+  <img src="documentation/assets/steps-dark.jpg" alt="Recording a result step by step in a test run" width="49%">
+</p>
+
+## What you get
+
+- **Organized test cases.** Suites and nested sections, labels, text or step-by-step format, shared steps, CSV import and export, and bulk edit.
+- **Test runs that fit your team.** Assign test cases, record Pass, Fail, Blocked or Skip with evidence, track time, and start runs from reusable test plans.
+- **Results per build.** A dashboard for the current build and a comparison between builds, with pass rates over what was executed.
+- **Jira in the flow.** Create bugs from a fail, link existing tickets with their live status, and close or reopen them as results come in.
+- **Ready to deploy.** Docker Compose, daily backups with a size cap, a migration that backs up first, light and dark themes, and a layout that works on a phone.
 
 SparkyTC is a modern test case management platform that helps teams organize, track, and execute their testing efforts efficiently. Built on top of enterprise-grade open source tools, SparkyTC provides a robust and reliable solution for managing and executing test cases.
 
-SparkyTC is based on [Cherry](https://github.com/bennettadam/cherry) by Adam Bennett and is distributed under the Apache License 2.0 (see [LICENSE](./LICENSE)). It has been modified to add CSV import, media attachments, Jira integration and user accounts, among other changes.
-
-## Features
+## Features (2.11.0)
 
 ### Project Management
-
-![Project Dashboard](./documentation/assets/project-list.png)
 
 Manage your team's projects and test cases in a structured way. Each project opens on its dashboard, with the results of the current build.
 
 ### Test Case Creation and Organization
-
-![Test Case Management](./documentation/assets/test-case-list.png)
 
 Create and organize your test cases for each of your projects.
 
@@ -29,27 +51,19 @@ Create and organize your test cases for each of your projects.
 
 ### Test Plans
 
-![Test Plan](./documentation/assets/test-plan.png)
-
 A test plan is a template of the test cases to run again and again, e.g. *Regression* or *Smoke*. It chooses its test cases by suites and sections (including the sections nested inside them), by labels, or one by one, and the plan's page shows them grouped by section. **Start test run** opens a new test run with the plan's test cases already chosen; they are worked out again each time, so test cases added later to a chosen section or label are included. Test runs remember the plan they came from, and keep their results if the plan is deleted (admins only).
 
 ### Test Runs
 
 #### Creation
 
-![Test Run Creation](./documentation/assets/create-test-run.png)
-
 Filter and select the test cases you want to run.
 
 #### Test Case Results
 
-![Test Case Run Results](./documentation/assets/failed-test-case-run.png)
-
 Document the results of each test case with a status and any notes or observations.
 
 #### Test Run Progress
-
-![Test Run Progress](./documentation/assets/in-progress-test-run.png)
 
 View the progress of your test run and see the results of each test case. While the run is open, admins can click **Select** above its test cases to assign several of them to a user at once.
 
@@ -528,3 +542,7 @@ npm run dev
 ```
 
 The frontend development server will start on `http://localhost:5173` by default. You can now access the application in your web browser.
+
+---
+
+SparkyTC is based on [Cherry](https://github.com/bennettadam/cherry) by Adam Bennett and is distributed under the Apache License 2.0 (see [LICENSE](./LICENSE)). It has been modified to add CSV import, media attachments, Jira integration and user accounts, among other changes.
